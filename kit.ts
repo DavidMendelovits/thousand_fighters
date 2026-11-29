@@ -245,6 +245,7 @@ export function compile(d: FighterDef) {
     if (m.stringOnly && !d.strings.some(s => s.includes(m.id))) problems.push(`${m.name}: is string-only but appears in no string`)
   }
   for (const s of d.strings) for (const id of s) if (!moves[id]) problems.push(`string "${s.join(' ')}" uses unknown move "${id}"`)
+  d.strings.forEach((s, k) => { if (d.strings.findIndex(x => x.join(' ') === s.join(' ')) < k) problems.push(`string "${s.join(' ')}" is listed twice`) })
   // most specific input wins: motions, then chords, then direction+button, then a bare button
   const prio = (m: Move) => (m.motion?.length ?? 0) * 10 + (m.chord ? 5 : 0) + (m.dir ? 2 : 0)
   return { moves, poses, problems, order: Object.values(moves).sort((a, b) => prio(b) - prio(a)), sheetKeys: [...new Set([...POSE_KEYS, ...Object.keys(d.poses ?? {})])] }

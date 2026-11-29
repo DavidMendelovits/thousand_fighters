@@ -18,7 +18,8 @@ type Shot = { t: number; id: string; s: unknown; x: number; y: number; vy: numbe
 
 function run(a: FighterDef, b: FighterDef, dist: number, p1: Script, p2: Script, ticks: number, powered = false) {
   const w = newWorld(a, b, 1, dist), o = { w, maxCombo: 0, comboDmg: 0, firstHit: -1, blocks: 0, wasDown: false, freeA: -1, freeD: -1, seen: new Set<string>(), moved: 0, buffed: false,
-    shots: [] as Shot[], pulledGap: -1 }
+    shots: [] as Shot[], pulledGap: -1, order: [] as string[] }
+  let lastMv: unknown = null, lastT = 0
   w.f[0].meter = 100
   if (powered) w.f[0].buff = { t: 9999, power: 1, speed: 1, defense: 1, color: '#fff' }
   for (let t = 0; t < ticks; t++) {
@@ -26,7 +27,8 @@ function run(a: FighterDef, b: FighterDef, dist: number, p1: Script, p2: Script,
     step(w, at(p1, w, t), at(p2, w, t))
     for (const e of w.ev) if (e.who === 0) { if (e.type === 'hit' && o.firstHit < 0) o.firstHit = t; if (e.type === 'block') { o.blocks++; if (o.firstHit < 0) o.firstHit = t } }
     o.maxCombo = Math.max(o.maxCombo, w.f[1].combo); o.comboDmg = Math.max(o.comboDmg, w.f[1].comboDmg); o.moved = Math.max(o.moved, Math.abs(w.f[0].x - x0))
-    if (w.f[0].mv) o.seen.add(w.f[0].mv.id)
+    if (w.f[0].mv) { o.seen.add(w.f[0].mv.id); if (w.f[0].mv !== lastMv || w.f[0].t < lastT) o.order.push(w.f[0].mv.id) } // a new start, even of the same move
+    lastMv = w.f[0].mv; lastT = w.f[0].t
     if (w.f[0].buff && !powered) o.buffed = true
     if (w.f[1].st === 'down') o.wasDown = true
     for (const p of w.proj) if (p.owner === 0) o.shots.push({ t, id: p.id, s: p.s, x: p.x, y: p.y, vy: p.vy, w: p.w, h: p.h, wait: p.wait, gates: p.gates.length, off: (p.x - w.f[0].x) * w.f[0].face })
@@ -98,7 +100,10 @@ export function validate(def: FighterDef, ref: FighterDef = REF): { ok: boolean;
     if (s.some(id => !C.moves[id])) continue
     const demo = { script: stringScript(s), dist: touch }, r = run(def, ref, touch, demo.script, [], 260)
     const label = s.map(id => id in BIT ? id.toUpperCase() : C.moves[id].name).join(' › ')
-    const bad = r.maxCombo < s.length ? [`drops after hit ${r.maxCombo} of ${s.length}`] : r.comboDmg > 450 ? [`${r.comboDmg} damage is over the 450 cap`] : []
+    // the moves that came out must be the ones written, in order: a combo that dials as something else does not exist
+    const came = r.order.slice(0, s.length), name = (id: string) => C.moves[id]?.name ?? id
+    const bad = came.join(' ') !== s.join(' ') ? [`dials as ${came.map(name).join(' › ') || 'nothing'}`]
+      : r.maxCombo < s.length ? [`drops after hit ${r.maxCombo} of ${s.length}`] : r.comboDmg > 450 ? [`${r.comboDmg} damage is over the 450 cap`] : []
     add(`String ${label}`, bad, `${r.maxCombo} hits, ${r.comboDmg} dmg`, demo)
   }
 
@@ -108,7 +113,7 @@ export function validate(def: FighterDef, ref: FighterDef = REF): { ok: boolean;
     if (!dirStep || s.some(id => !C.moves[id])) continue
     const plain: Script = (w, tk) => { const f = w.f[0]; if (tk === 0) return BIT[C.moves[s[0]].btn ?? 'lp']; return f.st === 'atk' && f.contact && f.str.length < s.length && tk % 2 ? BIT[C.moves[s[f.str.length]].btn ?? 'lp'] : 0 }
     const r = run(def, ref, touch, plain, [], 260)
-    add(`String ${s.join(' ')} needs its direction`, r.seen.has(dirStep.id) ? [`${dirStep.name} came out without holding ${dirStep.dir}`] : [])
+    add(`Direction: ${s.map(id => id in BIT ? id.toUpperCase() : C.moves[id].name).join(' › ')} needs ${dirStep.name}'s direction`, r.seen.has(dirStep.id) ? [`${dirStep.name} came out without holding ${dirStep.dir}`] : [])
   }
 
   // 4c. walking is not a motion: after a long walk, a command normal comes out as itself, not as a special
