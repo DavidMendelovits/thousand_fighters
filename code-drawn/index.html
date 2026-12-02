@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Code-drawn fighters</title>
+<style>
+  :root { color-scheme: dark; --bg: #0b0d16; --panel: #151827; --line: #2a2e45; --text: #e9e6f2; --mute: #9a97ad; --accent: #ffcf5a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; margin: 4px 0 2px; }
+  .sub { color: var(--mute); margin: 0 0 12px; }
+  #stage { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); touch-action: manipulation; }
+  #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #stage.pixel canvas { image-rendering: pixelated; }
+  #fx { mix-blend-mode: screen; }
+  #perf { color: var(--mute); font: 12px ui-monospace, monospace; margin: 6px 0 10px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 700px) { .row { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .panel h2 { font-size: 15px; margin: 0 0 2px; }
+  .panel p { color: var(--mute); margin: 0 0 8px; font-size: 13px; }
+  .moves { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { background: #22263a; color: var(--text); border: 1px solid #383d5a; border-radius: 8px; padding: 8px 11px; font: inherit; cursor: pointer; min-height: 40px; }
+  button:active { background: #30354f; }
+  button small { display: block; color: var(--mute); font-size: 11px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 12px 0; }
+  .opts label { display: flex; gap: 6px; align-items: center; color: var(--text); }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; color: var(--accent); }
+  pre { max-height: 320px; overflow: auto; font-size: 11px; background: #0e101b; padding: 8px; border-radius: 6px; }
+  .legend span { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px 0 10px; vertical-align: -1px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Faro and Palimpsest, drawn with code</h1>
+  <p class="sub">Faro is Canvas 2D shapes on a skeleton. Palimpsest is a WebGL shader. Hit and hurt boxes come from the same geometry that gets drawn.</p>
+  <div id="stage">
+    <canvas id="bg"></canvas><canvas id="body"></canvas><canvas id="gl"></canvas><canvas id="fx"></canvas><canvas id="dbg"></canvas>
+  </div>
+  <div id="perf"></div>
+  <div class="opts">
+    <label><input type="checkbox" data-opt="auto" /> Demo reel</label>
+    <label><input type="checkbox" data-opt="boxes" /> Hit / hurt boxes</label>
+    <label><input type="checkbox" data-opt="aabb" /> Boxes as rectangles</label>
+    <label><input type="checkbox" data-opt="pixel" /> Pixel mode</label>
+    <label><input type="checkbox" data-opt="slow" /> Slow 1/4</label>
+    <label><input type="checkbox" data-opt="paused" /> Pause</label>
+    <button id="step">Step 1 frame</button>
+    <button id="remix">Remix looks</button>
+    <button id="reset">Reset</button>
+  </div>
+  <p class="legend">Frame bar:<span style="background:#43a047"></span>startup<span style="background:#e53935"></span>active<span style="background:#1e88e5"></span>recovery · boxes:<span style="background:#46dc78"></span>hurt<span style="background:#ff4a4a"></span>hit</p>
+  <div class="row">
+    <section class="panel">
+      <h2>Palimpsest</h2>
+      <p>Twelve soft lumps joined by a smooth distance field, painted by a noise swirl. No skeleton. <span id="pal-size"></span></p>
+      <div class="moves" id="pal-moves"></div>
+      <details><summary>The whole character as data</summary><pre id="pal-spec"></pre></details>
+    </section>
+    <section class="panel">
+      <h2>Faro</h2>
+      <p>Reusable parts (coat, lantern, chain) on a bone rig. Coat hem and chain are verlet ropes. <span id="faro-size"></span>, against 2.9 MB for his painted sheet.</p>
+      <div class="moves" id="faro-moves"></div>
+      <details><summary>The whole character as data</summary><pre id="faro-spec"></pre></details>
+    </section>
+  </div>
+</main>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>

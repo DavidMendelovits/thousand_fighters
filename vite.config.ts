@@ -8,7 +8,7 @@ const dir = new URL('./fighters/', import.meta.url).pathname
 mkdirSync(dir, { recursive: true })
 
 export default defineConfig({
-  build: { rollupOptions: { input: { studio: new URL('./index.html', import.meta.url).pathname, roster: new URL('./roster.html', import.meta.url).pathname } } },
+  build: { rollupOptions: { input: { studio: new URL('./index.html', import.meta.url).pathname, roster: new URL('./roster.html', import.meta.url).pathname, codeDrawn: new URL('./code-drawn/index.html', import.meta.url).pathname } } },
   server: { port: 5180, allowedHosts: ['.ts.net'], watch: { ignored: ['**/fighters/**'] } },
   plugins: [{
     name: 'fighters-api',
