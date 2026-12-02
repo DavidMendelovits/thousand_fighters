@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>One Model, Many Looks</title>
+<style>
+  :root { --bg: #f5f3ef; --panel: #ffffff; --text: #1d1b22; --muted: #6b6672; --line: #e2ded7; --accent: #c2410c; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #141217; --panel: #1d1a22; --text: #ece9f1; --muted: #a39dab; --line: #2e2a35; --accent: #fb923c; } }
+  :root[data-theme="dark"] { --bg: #141217; --panel: #1d1a22; --text: #ece9f1; --muted: #a39dab; --line: #2e2a35; --accent: #fb923c; }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, sans-serif }
+  main { max-width: 1000px; margin: 0 auto; padding: 20px 16px 48px }
+  h1 { font-size: 22px; margin: 0 0 4px }
+  p { margin: 4px 0; color: var(--muted) }
+  .stage { position: relative; width: 100%; aspect-ratio: 2 / 1; border-radius: 10px; overflow: hidden; margin: 14px 0; background: #100b0e }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 }
+  .label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); width: 100%; margin-top: 10px }
+  button { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer }
+  button.on { border-color: var(--accent); color: var(--accent); font-weight: 600 }
+  label { font-size: 14px; display: inline-flex; gap: 6px; align-items: center; margin-right: 12px }
+  #blurb { min-height: 1.5em }
+  #sheet { max-width: 100%; margin-top: 10px; background: repeating-conic-gradient(#0000 0 25%, #8882 0 50%) 0 0 / 16px 16px; border-radius: 6px }
+  #dl { display: none; color: var(--accent); margin-left: 8px }
+  .note { font-size: 13px; border-top: 1px solid var(--line); margin-top: 22px; padding-top: 12px }
+</style>
+</head>
+<body>
+<main>
+  <h1>One model, many looks</h1>
+  <p>The same rigged 3D model, posed by its animation clips and rendered four ways. Hitboxes come from the bones, so the look never changes the gameplay.</p>
+  <div class="stage"><canvas id="bg"></canvas><canvas id="gl"></canvas><canvas id="over"></canvas></div>
+  <div class="row"><span class="label">Look</span><span id="styles" class="row"></span></div>
+  <p id="blurb"></p>
+  <div class="row"><span class="label">Left fighter moves</span><span id="moves" class="row"></span></div>
+  <div class="row"><span class="label">Options</span>
+    <label><input type="checkbox" id="boxes" checked /> Hit and hurt boxes</label>
+    <label><input type="checkbox" id="slow" /> Slow motion</label>
+    <label>Right fighter colour <input type="range" id="hue" min="0" max="360" value="209" /></label>
+  </div>
+  <div class="row"><span class="label">Sprite sheet</span><button id="bake">Bake this move</button><a id="dl">Download PNG</a></div>
+  <p id="sheetNote"></p>
+  <canvas id="sheet" width="1" height="1"></canvas>
+  <p class="note">The robot is a stand-in: model by Tomás Laulhé (Quaternius), CC0, from the three.js examples. A generated fighter would be a model made from its description, rigged on the same skeleton and animated with our moves.</p>
+</main>
+<script type="module" src="./rendered-main.ts"></script>
+</body>
+</html>
