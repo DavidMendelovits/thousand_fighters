@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-server
+.data
+.vercel
+.env
+.env.*
+*.log
+api/_studio.mjs*
