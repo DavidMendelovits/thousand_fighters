@@ -44,6 +44,17 @@
   <canvas id="sheet" width="1" height="1"></canvas>
   <p class="note">The robot is a stand-in: model by Tomás Laulhé (Quaternius), CC0, from the three.js examples. A generated fighter would be a model made from its description, rigged on the same skeleton and animated with our moves.</p>
 </main>
+<script>
+  // Shows any script failure on the stage instead of leaving it blank.
+  function showFail(msg) {
+    var st = document.querySelector('.stage'); if (!st || st.querySelector('.fail')) return
+    var d = document.createElement('div'); d.className = 'fail'
+    d.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;color:#fff;font:15px system-ui;text-align:center;z-index:2'
+    d.textContent = 'The demo could not start: ' + msg; st.appendChild(d)
+  }
+  addEventListener('error', function (e) { showFail(e.message || 'script error') })
+  addEventListener('unhandledrejection', function (e) { showFail(String(e.reason && e.reason.message || e.reason)) })
+</script>
 <script type="module" src="./rendered-main.ts"></script>
 </body>
 </html>

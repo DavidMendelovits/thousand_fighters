@@ -85,6 +85,7 @@ async function modelBytes(url: string): Promise<ArrayBuffer> {
 }
 
 function fail(e: unknown) {
+  ;(window as any).showFail?.(String((e as Error)?.message ?? e))
   console.error(e)
   const c = over.getContext('2d')!; c.fillStyle = '#fff'; c.font = '20px system-ui'
   c.fillText('The 3D model did not load: ' + String((e as Error)?.message ?? e).slice(0, 70), 24, 40)
