@@ -1,6 +1,8 @@
 // Small 2D geometry kit shared by both code-drawn fighters.
 // Stage space: x right, y DOWN (canvas space), units are stage pixels on a 960x540 stage.
 
+export const W = 960, H = 540, FLOOR = 452, WALL: [number, number] = [70, 890]
+
 export type V = [number, number]
 export const add = (a: V, b: V): V => [a[0] + b[0], a[1] + b[1]]
 export const sub = (a: V, b: V): V => [a[0] - b[0], a[1] - b[1]]
@@ -60,3 +62,11 @@ export const rope = (pts: Pt[], seg: number, pinA: V, pinB: V | null, gravity: n
   if (pinB) pts[n - 1].p = [...pinB]
 }
 export const newRope = (from: V, n: number, step: V): Pt[] => Array.from({ length: n }, (_, i) => { const p: V = [from[0] + step[0] * i, from[1] + step[1] * i]; return { p, o: [...p] as V } })
+
+/** Shortest-way angle blend, in radians. */
+export const lerpAng = (a: number, b: number, u: number) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * u }
+export const smooth = (e0: number, e1: number, x: number) => { const t = clamp((x - e0) / (e1 - e0 || 1), 0, 1); return t * t * (3 - 2 * t) }
+/** Hex colour with alpha, for gradients. */
+export const hexA = (hex: string, a: number) => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return `rgba(${r},${g},${b},${clamp(a, 0, 1)})` }
+/** Deterministic random numbers, so a check run is the same every time. */
+export const seeded = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
