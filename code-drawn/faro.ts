@@ -65,7 +65,7 @@ function fk(p: Pose, b: Spec['body']): J {
 const poseAt = (m: MoveSpec, t: number, base: Pose): Pose => {
   const full = (k: Key) => ({ ...base, ...k.p })
   const ks = m.keys
-  if (!ks.length) return base
+  if (!ks.length) return { ...base }
   if (t <= ks[0].t) return full(ks[0])
   for (let i = 1; i < ks.length; i++) if (t <= ks[i].t) {
     const a = full(ks[i - 1]), b = full(ks[i]), u = ease[ks[i].e ?? 'io']((t - ks[i - 1].t) / (ks[i].t - ks[i - 1].t || 1))
@@ -127,7 +127,7 @@ export class Faro implements CodeFighter {
   private reset() {
     this.j = fk(this.pose, this.spec_.body)
     const s = this.spec_.body.height
-    this.skirt = this.waist().map(w => newRope(w, 4, [0, (24 * s * this.spec_.body.coat)]))
+    this.skirt = this.waist().map(w => newRope(w, 4, [0, 25 * s * this.spec_.body.coat]))
     this.chain = newRope(this.S(this.j.fiB), 18, [0, 3 * s])
     this.anc.st = 'hang'
   }
@@ -170,7 +170,7 @@ export class Faro implements CodeFighter {
     // coat hem: verlet ropes pinned at the waist, pushed out of the legs
     const legsCaps = this.legCaps()
     this.waist().forEach((w, i) => {
-      rope(this.skirt[i], 24 * s * sp.body.coat / 3, w, null, 0.55, 6, 0.93)
+      rope(this.skirt[i], 25 * s * sp.body.coat, w, null, 0.55, 6, 0.93)
       for (const q of this.skirt[i]) for (const L of legsCaps) push(q, L, 1.5)
     })
 

@@ -242,7 +242,7 @@ export class Palimpsest implements CodeFighter {
     gl.attachShader(p, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(p)
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? 'link')
     this.gl = gl; this.prog = p
-    for (const n of ['uRect', 'uStage', 'uRes', 'uScale', 'uTime', 'uFlash', 'uBlend', 'uFace', 'uSwirl', 'uFlow', 'uHandAng', 'uBall', 'uHand', 'uCenter', 'uC0', 'uC1', 'uC2', 'uC3', 'uHandCol']) this.loc[n] = gl.getUniformLocation(p, n)
+    for (const n of ['uRect', 'uStage', 'uRes', 'uScale', 'uTime', 'uFlash', 'uBlend', 'uFace', 'uSwirl', 'uFlow', 'uHandAng', 'uBall', 'uHand', 'uCenter', 'uC0', 'uC1', 'uC2', 'uC3', 'uHandCol']) this.loc[n] = gl.getUniformLocation(p, n) ?? gl.getUniformLocation(p, n + '[0]')
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW)
     const a = gl.getAttribLocation(p, 'aPos'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0)
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
