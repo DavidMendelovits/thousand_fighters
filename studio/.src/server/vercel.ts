@@ -12,7 +12,9 @@ declare const __STUDIO_PROMPTS__: { key: string; version: string; text: string }
 const prompts = typeof __STUDIO_PROMPTS__ !== 'undefined' ? promptRegistry(__STUDIO_PROMPTS__) : undefined
 const { studio } = bootStudio({ storage: 'memory', sim: false, prompts })
 export const app = createApp(studio, { durable: false })
+// Named method exports only: Vercel's Node runtime treats a default export as the (req, res) signature and ignores the
+// returned Response.
 const handler = handle(app)
 export const GET = handler
 export const POST = handler
-export default handler
+export const OPTIONS = handler
