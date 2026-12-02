@@ -76,8 +76,22 @@ $<HTMLInputElement>('slow').onchange = e => { opt.slow = (e.target as HTMLInputE
 $<HTMLInputElement>('hue').oninput = e => S.recolor(1, +(e.target as HTMLInputElement).value / 360)
 $('bake').onclick = bake
 
+// A page hosted in a locked-down frame may refuse fetch() on a data: URL, so an inlined model is decoded directly.
+async function modelBytes(url: string): Promise<ArrayBuffer> {
+  if (!url.startsWith('data:')) return (await fetch(url)).arrayBuffer()
+  const bin = atob(url.slice(url.indexOf(',') + 1)), out = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
+  return out.buffer
+}
+
+function fail(e: unknown) {
+  console.error(e)
+  const c = over.getContext('2d')!; c.fillStyle = '#fff'; c.font = '20px system-ui'
+  c.fillText('The 3D model did not load: ' + String((e as Error)?.message ?? e).slice(0, 70), 24, 40)
+}
+
 stage()
-fetch(robotUrl).then(r => r.arrayBuffer()).then(async buf => {
+modelBytes(robotUrl).then(async buf => {
   await S.load(buf); panel(); requestAnimationFrame(frame)
   ;(window as any).demo = { S }
-})
+}).catch(fail)
